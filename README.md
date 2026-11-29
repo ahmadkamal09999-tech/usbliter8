@@ -2,6 +2,14 @@
 
 Tethered bootrom exploit for Apple A12, S4/S5 & A13 SoCs (A12X/Z can theoretically be supported as well, but it's not implemented yet).
 
+> **T8027 (A12X/A12Z) port, in progress.** `t8027_shellcode/`,
+> `usb_req_handler/targets/t8027/` and the `0x8027` branch of `exploit.c`
+> carry the A13-style port: the ROM-restart payload is built and checked
+> off-device, but the heap half of the chain (DMA cursor, DART object, BSS
+> smash geometry, USB task stack slot) is unmeasured, so the payload build
+> refuses to emit anything and `exploit_run()` refuses to run. See
+> `usb_req_handler/targets/t8027/placeholders.h`.
+
 ## Bug & exploit write-up
 
 Available in [our blogpost](https://ps.tc/pages/blog-usbliter8.html).
