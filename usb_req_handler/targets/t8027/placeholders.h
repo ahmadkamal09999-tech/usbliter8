@@ -46,9 +46,11 @@
 /* self-pair and by task_init's insertion site.                        */
 #define T8027_LOCKREF_ADDR_B      0x9C00C460
 /* ADDR_C: 0x19C010618, idle-task + 8.  The idle task moved from       */
-/* 0x19C0107C0 on T8030 to 0x19C010610 on T8027 (-0x1B0).  This is the */
-/* task-member semantic, not the coincidental T8027 scheduler+8 at     */
-/* 0x19C0107C8.                                                        */
+/* 0x19C0107C0 on T8030 to 0x19C010610 on T8027 (-0x1B0).  M4 re-audit */
+/* closed the ambiguity: T8030 0x19C0107C8 is idle-task+8 in the task   */
+/* creation/list-insertion paths, while the coincidental T8027          */
+/* 0x19C0107C8 is the scheduler critical-depth counter.  Use the task   */
+/* member here, not the scheduler field.                               */
 #define T8027_LOCKREF_ADDR_C      0x9C010618
 /* The four magic words are overwrite markers/values, not addresses.   */
 #define T8027_LOCKREF_MAGIC_A     0x68
@@ -166,11 +168,13 @@
 /* Static-analysis remainder: D4's pointer value                        */
 /*                                                                    */
 /* This is not runtime heap state.  0x19C01031D was a T8030 BSS pointer */
-/* and must not be carried over.  The object group containing the panic */
-/* counter moved by -0x1B0, making 0x19C01016D the arithmetic candidate */
-/* but the heap reconstruction did not prove the field semantics or the */
-/* reason for the deliberate low-bit offset.  Keep this separate from   */
-/* the runtime measurements: it is a reverse-engineering remainder.     */
+/* and must not be carried over.  M4 strengthened the candidate: the    */
+/* nearby T8030 object at 0x19C010320 corresponds instruction-for-       */
+/* instruction to T8027 0x19C010170, and the panic counter likewise     */
+/* maps 0x19C010350 -> 0x19C0101A0.  Thus 0x19C01016D preserves both    */
+/* the -0x1B0 object mapping and the exploit-chosen -3 displacement.    */
+/* The odd low-bit encoding still has no proven semantics, so this is   */
+/* a reverse-engineering remainder rather than a closed value.          */
 /* ------------------------------------------------------------------ */
 #define T8027_PH_STATIC_PANIC_OBJ_PTR 1
 #define T8027_PANIC_OBJ_PTR       0x19C01016D
