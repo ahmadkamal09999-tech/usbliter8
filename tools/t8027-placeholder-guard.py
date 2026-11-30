@@ -2,10 +2,9 @@
 """Refuse to build a T8027 payload while placeholder values are unresolved.
 
 usb_req_handler/targets/t8027/placeholders.h is the single location for
-every T8027 value this port does not know yet (runtime SecureROM SRAM/heap
-state: the DMA cursor, the panic object, the BSS smash geometry, the USB
-task's saved-x30 slot).  Each unresolved group carries a
-`T8027_PH_<GROUP> 1` marker.
+every T8027 value this port does not know yet.  Each unresolved group carries
+a `T8027_PH_<CLASS>_<GROUP> 1` marker, where CLASS is RUNTIME for
+measurements/hardware calibration and STATIC for static-analysis remainders.
 
 This script is the first of the two guards:
 
@@ -56,11 +55,19 @@ def main(argv=None):
         print("t8027-guard: 0 placeholder groups active — payload may be installed")
         return 0
 
+    runtime = [n for n in active if n.startswith("RUNTIME_")]
+    static = [n for n in active if n.startswith("STATIC_")]
+    unclassified = [n for n in active if n not in runtime and n not in static]
+
     verb = "warning" if args.allow else "REFUSING TO BUILD"
-    print("t8027-guard: %s: %d placeholder group(s) unresolved in %s:"
-          % (verb, len(active), args.header), file=sys.stderr)
+    print("t8027-guard: %s: %d placeholder group(s) unresolved in %s "
+          "(%d runtime-only, %d static-analysis):"
+          % (verb, len(active), args.header, len(runtime), len(static)), file=sys.stderr)
     for name in active:
         print("    T8027_PH_%s" % name, file=sys.stderr)
+    if unclassified:
+        print("t8027-guard: warning: %d marker(s) have no RUNTIME_/STATIC_ class"
+              % len(unclassified), file=sys.stderr)
     print("", file=sys.stderr)
 
     if args.allow:
@@ -71,8 +78,8 @@ def main(argv=None):
 
     print("t8027-guard: a payload that embeds guessed SRAM addresses is not "
           "a payload.\n"
-          "t8027-guard: resolve the groups above (docs/t8027-target-data-sheet.md "
-          "§2.D, §5) and set their markers to 0,\n"
+          "t8027-guard: resolve the groups above (runtime groups by measurement/calibration; "
+          "static groups by analysis) and set their markers to 0,\n"
           "t8027-guard: or set T8027_ALLOW_PLACEHOLDERS=1 for a development "
           "build that cannot be installed.", file=sys.stderr)
     return 1
