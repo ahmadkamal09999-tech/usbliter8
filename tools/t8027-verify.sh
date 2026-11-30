@@ -8,7 +8,7 @@
 #  4  the payload build refuses to run while placeholders are active
 #  5  the development build compiles and meets the size limits
 #  6  the five ROM patches decode to what they are meant to be
-#  7  exploit.c type checks (stub SDK) in both configurations
+#  7  exploit.c type checks (stub SDK) in placeholder, canary, and payload configurations
 #
 # usage: tools/t8027-verify.sh [--rom /path/to/t8027_4172.0.0.100.14.bin]
 #
@@ -64,7 +64,7 @@ else
     echo "skipped: no --rom given"
 fi
 
-step "7. exploit.c type check (stub SDK, both configurations)"
+step "7. exploit.c type check (stub SDK, placeholder/canary/payload configurations)"
 run "$ROOT/tools/hostcheck-t8027.sh" --payload
 
 echo

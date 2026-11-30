@@ -8,6 +8,7 @@
 #   tools/build-firmware.sh                     # waveshare_rp2350_usb_a
 #   tools/build-firmware.sh pico2               # another board
 #   tools/build-firmware.sh --payload           # also build the T8027 payloads
+#   tools/build-firmware.sh --canary            # manual one-shot T8027 canary UF2
 #   tools/build-firmware.sh --clean             # throw the build directory away
 #
 # Environment, all optional:
@@ -31,6 +32,7 @@ PROJECT=$(cd "$ROOT/../.." && pwd)
 
 BOARD=waveshare_rp2350_usb_a
 payload=0
+canary=0
 clean=0
 
 usage() { sed -n '3,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
@@ -38,6 +40,7 @@ usage() { sed -n '3,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 for arg in "$@"; do
     case "$arg" in
         --payload) payload=1 ;;
+        --canary)  canary=1 ;;
         --clean)   clean=1 ;;
         -h|--help) usage; exit 0 ;;
         -*) echo "unknown option: $arg" >&2; exit 2 ;;
@@ -47,7 +50,19 @@ done
 
 export PICO_SDK_PATH=${PICO_SDK_PATH:-$PROJECT/.tooling/pico-sdk}
 export PICO_TOOLCHAIN_PATH=${PICO_TOOLCHAIN_PATH:-/opt/homebrew/opt/arm-gcc-bin@15}
-BUILD_DIR=${BUILD_DIR:-$ROOT/build}
+
+if (( payload && canary )); then
+    echo "--payload and --canary are mutually exclusive" >&2
+    exit 2
+fi
+
+if [[ -z ${BUILD_DIR:-} ]]; then
+    if (( canary )); then
+        BUILD_DIR=$ROOT/build-canary
+    else
+        BUILD_DIR=$ROOT/build
+    fi
+fi
 
 # ---------- what has to be there before cmake is asked anything ----------
 command -v cmake >/dev/null || { echo "no cmake on PATH (brew install cmake)" >&2; exit 1; }
@@ -81,10 +96,21 @@ fi
 echo "== configuring $BOARD"
 echo "   PICO_SDK_PATH=$PICO_SDK_PATH"
 echo "   PICO_TOOLCHAIN_PATH=$PICO_TOOLCHAIN_PATH"
-cmake -S "$ROOT" -B "$BUILD_DIR" -G Ninja \
-    -DPICO_BOARD="$BOARD" \
-    -DPICO_SDK_PATH="$PICO_SDK_PATH" \
+cmake_args=(
+    -DPICO_BOARD="$BOARD"
+    -DPICO_SDK_PATH="$PICO_SDK_PATH"
     -DPICO_TOOLCHAIN_PATH="$PICO_TOOLCHAIN_PATH"
+)
+
+if (( canary )); then
+    echo "== T8027 canary-only manual firmware (no payload, one attempt per boot)"
+    cmake_args+=(
+        -DUSBLITER8_ENABLE_SHELL=1
+        -DUSBLITER8_T8027_CANARY_ONLY=ON
+    )
+fi
+
+cmake -S "$ROOT" -B "$BUILD_DIR" -G Ninja "${cmake_args[@]}"
 
 echo "== building"
 cmake --build "$BUILD_DIR"

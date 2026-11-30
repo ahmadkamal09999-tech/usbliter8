@@ -1,9 +1,14 @@
 .DS_Store
 /artifacts
 /build
+/build-canary
 /t8020_t8006_shellcode/build
+/build-canary
 /t8030_shellcode/build
+/build-canary
 /usb_req_handler/build
+/build-canary
 /.cache
 /.vscode
 /t8027_shellcode/build
+/build-canary

@@ -16,6 +16,8 @@
 #   placeholder  no resources/*_t8027.h, placeholders active  -> the refusal
 #   payload      generated payload headers present            -> the real
 #                                                              exploit path
+#   canary       no payload headers, T8027_CANARY_ONLY=1       -> the one-shot
+#                                                              measurement path
 #
 # The payload configuration generates the headers from the development
 # build's .bin files into a temporary include directory; it does not write
@@ -47,6 +49,9 @@ check() {
 for chip in PICO_RP2350 PICO_RP2040; do
     check "placeholder configuration ($chip)" \
         -I"$STUB" -I. -Ipio_usb/src -D"$chip"=1
+
+    check "canary configuration ($chip)" \
+        -I"$STUB" -I. -Ipio_usb/src -D"$chip"=1 -DT8027_CANARY_ONLY=1
 done
 
 if [[ "${1:-}" == "--payload" ]]; then

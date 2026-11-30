@@ -10,6 +10,11 @@ Tethered bootrom exploit for Apple A12, S4/S5 & A13 SoCs (A12X/Z can theoretical
 > timing) plus one static-analysis remainder are isolated in
 > `usb_req_handler/targets/t8027/placeholders.h`; while any marker is active
 > the payload build refuses to emit anything and `exploit_run()` refuses to run.
+> A separate `tools/build-firmware.sh --canary` build exists only for the
+> owner-approved first heap measurement: it is manual shell firmware, contains
+> no T8027 payload headers, stops before all later exploit stages, and refuses
+> a second T8027 attempt in the same firmware boot.  The default firmware is
+> unchanged and remains the refusal build.
 
 ## Bug & exploit write-up
 
