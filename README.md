@@ -15,6 +15,10 @@ Tethered bootrom exploit for Apple A12, S4/S5 & A13 SoCs (A12X/Z can theoretical
 > no T8027 payload headers, stops before all later exploit stages, and refuses
 > a second T8027 attempt in the same firmware boot.  The default firmware is
 > unchanged and remains the refusal build.
+> See `T8027_RESEARCH_STATUS.md` for the current cross-project evidence
+> boundary, hardware procurement status, and corrections to older heap/task
+> assumptions. Historical canary-scope discussion is not current hardware
+> authorization; any active measurement requires fresh exact-scope review.
 
 ## Bug & exploit write-up
 
