@@ -30,6 +30,7 @@ These findings come from the private T8027 emulator research workspace and shoul
 6. PAC-aware/A13-like handling remains mandatory; T8027 must not be treated as trivial T8020 reuse.
 7. DFU/EP0 state-machine flaws exist, but no ordinary-host/software-only memory-corruption primitive is established.
 8. Corrected Img4/private-tag mutations reach certificate-chain validation but fail cryptographic validation before object-property variations become useful.
+9. The manifest-digest shortcut is closed as a software-only first primitive: it is a same-manifest validation handoff, not an attacker-primeable bypass; payload/policy checks still run.
 
 These are emulator/static findings, not hardware proof.
 
