@@ -2,6 +2,24 @@
 
 Tethered bootrom exploit for Apple A12, S4/S5 & A13 SoCs (A12X/Z can theoretically be supported as well, but it's not implemented yet).
 
+> **T8027 (A12X/A12Z) port, in progress.** `t8027_shellcode/`,
+> `usb_req_handler/targets/t8027/` and the `0x8027` branch of `exploit.c`
+> carry the A13-style port: the ROM-restart payload is built and checked
+> off-device, and the heap reconstruction has closed the static BSS geometry.
+> Runtime-only measurements (the heap/cursor anchor, USB/driver state and
+> timing) plus one static-analysis remainder are isolated in
+> `usb_req_handler/targets/t8027/placeholders.h`; while any marker is active
+> the payload build refuses to emit anything and `exploit_run()` refuses to run.
+> A separate `tools/build-firmware.sh --canary` build exists only for the
+> owner-approved first heap measurement: it is manual shell firmware, contains
+> no T8027 payload headers, stops before all later exploit stages, and refuses
+> a second T8027 attempt in the same firmware boot.  The default firmware is
+> unchanged and remains the refusal build.
+> See `T8027_RESEARCH_STATUS.md` for the current cross-project evidence
+> boundary, hardware procurement status, and corrections to older heap/task
+> assumptions. Historical canary-scope discussion is not current hardware
+> authorization; any active measurement requires fresh exact-scope review.
+
 ## Bug & exploit write-up
 
 Available in [our blogpost](https://ps.tc/pages/blog-usbliter8.html).

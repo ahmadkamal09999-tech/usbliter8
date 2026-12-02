@@ -45,6 +45,11 @@ target_compile_definitions(usbliter8 PRIVATE
 pico_enable_stdio_uart(usbliter8 0)
 pico_enable_stdio_usb(usbliter8 1)
 
+option(USBLITER8_T8027_CANARY_ONLY "Build the one-shot T8027 canary measurement instead of the normal exploit path" OFF)
+if (USBLITER8_T8027_CANARY_ONLY)
+    target_compile_definitions(usbliter8 PRIVATE T8027_CANARY_ONLY=1)
+endif()
+
 add_subdirectory(pio_usb)
 
 target_link_libraries(usbliter8
