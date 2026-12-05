@@ -6,6 +6,8 @@ This document is the T8027/A12X/A12Z coordination snapshot for this branch. It i
 
 T8027 remains plausible usbliter8-class research territory, but there is still no validated A12X/A12Z implementation and no hardware result. This branch remains guarded/fail-closed while runtime target data, heap/cursor behavior, timing, and fixture safety are unresolved.
 
+Important 2026-12-02 evidence correction: A12/T8020 usbliter8 is now publicly validated in Orchard on iPhone XR/N841 through an RP2350 board and patched-iBSS route. That is strong evidence for the exploit technology on its supported target, but not evidence that T8027 is affected in the same way or that this port is ready.
+
 No active exploit traffic, canary measurement, flashing, restore, custom boot, storage write, or device modification has occurred. Passive DFU observation only.
 
 ## Cross-project references
@@ -31,6 +33,7 @@ These findings come from the private T8027 emulator research workspace and shoul
 7. DFU/EP0 state-machine flaws exist, but no ordinary-host/software-only memory-corruption primitive is established.
 8. Corrected Img4/private-tag mutations reach certificate-chain validation but fail cryptographic validation before object-property variations become useful.
 9. The manifest-digest shortcut is closed as a software-only first primitive: it is a same-manifest validation handoff, not an attacker-primeable bypass; payload/policy checks still run.
+10. Orchard's tested iPhone XR/N841 result validates usbliter8 on A12/T8020 and strengthens the neighboring-chip reference, but it does not relax any T8027 gate.
 
 These are emulator/static findings, not hardware proof.
 
